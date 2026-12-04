@@ -200,7 +200,7 @@
       const { data } = client.storage.from(BUCKET).getPublicUrl(row.image_path);
       return {
         id: row.id, folder: row.folder, category: row.category || 'Tiles',
-        number: row.tile_number, code: row.product_code,
+        number: row.tile_number, code: row.product_code, price: row.price ?? null,
         image: data.publicUrl, cloudPath: row.image_path
       };
     });
@@ -284,7 +284,7 @@
       }
       const tileRows = tiles.map((tile, i) => ({
         id: tile.id, folder: tile.folder, category: tile.category || 'Tiles', tile_number: tile.number,
-        product_code: tile.code, image_path: paths.get(tile.id), sort_order: i
+        product_code: tile.code, price: tile.price === '' || tile.price == null ? null : Number(tile.price), image_path: paths.get(tile.id), sort_order: i
       }));
       if (tileRows.length) {
         const { error } = await client.from('catalog_tiles').upsert(tileRows, { onConflict: 'id' });
