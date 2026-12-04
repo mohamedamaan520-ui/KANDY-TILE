@@ -2149,4 +2149,124 @@
   observer.observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+
+  // Price field: keep the existing catalogue UI and workflows, extending only product pricing.
+  (function addProductPriceFeature(){
+    if (window.__kandyProductPriceFeatureV1) return;
+    window.__kandyProductPriceFeatureV1 = true;
+    const style = document.createElement('style');
+    style.id = 'kandy-product-price-style';
+    style.textContent = '.kandy-product-price{display:block;margin-top:8px;color:#c11224;font-size:14px;font-weight:850}.kandy-admin-price{max-width:190px!important}';
+    document.head.appendChild(style);
+
+    const form = $('tile-form');
+    if (form) {
+      const codeInput = $('edit-code');
+      if (codeInput && !$('edit-price')) {
+        const priceInput = document.createElement('input');
+        priceInput.id = 'edit-price';
+        priceInput.type = 'number';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.inputMode = 'decimal';
+        priceInput.placeholder = 'Price (Rs.)';
+        priceInput.className = codeInput.className;
+        priceInput.classList.add('kandy-admin-price');
+        priceInput.setAttribute('aria-label', 'Product price in rupees');
+        codeInput.insertAdjacentElement('afterend', priceInput);
+      }
+
+      // The original submit handler remains responsible for image upload and product edits.
+      const originalSubmit = form.onsubmit;
+      if (typeof originalSubmit === 'function') {
+        form.onsubmit = async function(event) {
+          const editingId = editing;
+          const beforeCount = tiles.length;
+          const rawPrice = $('edit-price') ? $('edit-price').value.trim() : '';
+          const price = rawPrice === '' ? null : Number(rawPrice);
+          const hasRequiredPhoto = editingId || ($('edit-photo') && $('edit-photo').files[0]);
+          if (price !== null && (!Number.isFinite(price) || price < 0)) {
+            event.preventDefault();
+            alert('Enter a valid non-negative price.');
+            return;
+          }
+          await originalSubmit.call(this, event);
+          if (!hasRequiredPhoto) return;
+          let product = editingId ? tiles.find(tile => tile.id === editingId) : tiles.slice(beforeCount).at(-1);
+          if (!product) return;
+          product.price = price;
+          save(); // Cloud admins sync this value to Supabase; local backups retain it too.
+        };
+      }
+
+      const adminList = $('admin-list');
+      if (adminList) adminList.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button || button.textContent.trim() !== 'Edit' || !editing) return;
+        const product = tiles.find(tile => tile.id === editing);
+        if ($('edit-price')) $('edit-price').value = product && product.price != null ? product.price : '';
+      });
+    }
+
+    function formatPrice(value) {
+      if (value === undefined || value === null || value === '') return '';
+      const amount = Number(value);
+      return Number.isFinite(amount) ? 'Rs. ' + amount.toLocaleString('en-LK', {minimumFractionDigits:2, maximumFractionDigits:2}) : '';
+    }
+
+    const baseView = window.view;
+    if (typeof baseView === 'function') {
+      window.view = function() {
+        const result = baseView.apply(this, arguments);
+        try {
+          const query = $('search').value.toLowerCase().trim();
+          const items = tiles.filter(tile =>
+            (active === 'All Collections' || tile.folder === active) &&
+            (!activeCategory || folderCategories[tile.folder] === activeCategory) &&
+            (String(tile.number) + ' ' + String(tile.code)).toLowerCase().includes(query)
+          );
+          items.sort((a,b) => (sortAsc ? 1 : -1) * String(a.number).localeCompare(String(b.number), undefined, {numeric:true}));
+          const cards = $('grid').children;
+          items.forEach((tile,index) => {
+            const details = cards[index] && cards[index].querySelector('.tile-details');
+            const priceText = formatPrice(tile.price);
+            if (!details) return;
+            const oldPrice = details.querySelector('.kandy-product-price');
+            if (oldPrice) oldPrice.remove();
+            if (priceText) {
+              const label = document.createElement('div');
+              label.className = 'kandy-product-price';
+              label.textContent = priceText;
+              details.appendChild(label);
+            }
+          });
+        } catch (error) { console.warn('KANDY TILE price display:', error); }
+        return result;
+      };
+    }
+
+    const baseOpenTile = window.openTile;
+    if (typeof baseOpenTile === 'function') {
+      window.openTile = function(id) {
+        const result = baseOpenTile.apply(this, arguments);
+        const product = tiles.find(tile => tile.id === id);
+        const side = document.querySelector('.modal-side');
+        if (side) {
+          let label = $('kandy-modal-price');
+          if (!label) {
+            label = document.createElement('div');
+            label.id = 'kandy-modal-price';
+            label.className = 'kandy-product-price';
+            const description = side.querySelector('p');
+            if (description) description.insertAdjacentElement('beforebegin', label);
+            else side.appendChild(label);
+          }
+          label.textContent = product ? formatPrice(product.price) : '';
+          label.hidden = !label.textContent;
+        }
+        return result;
+      };
+    }
+  })();
+
 })();
