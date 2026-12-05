@@ -776,8 +776,7 @@
         }
         return result;
       };
-    }
-  })();
+    }  })();
 
 })();
 
@@ -919,7 +918,22 @@
       const title=document.createElement('div');
       title.innerHTML='<h2>'+(activeCategory||'TILES')+'</h2><p>'+total+' tile designs · '+folderList(activeCategory).length+' folders</p>';
       heading.append(back,title);
-      hide(categoryBox,true);
+
+      // Keep all main-category shortcuts visible on the category folders page.
+      // Switching category opens its folders directly without returning home.
+      categoryBox.className='category-bar kandy-route-category-grid';
+      categoryBox.replaceChildren();
+      categoryList().forEach(name=>{
+        const count=name.toLowerCase()==='tiles'
+          ? total
+          : tiles.filter(t=>(folderCategories[t.folder]||'')===name).length;
+        categoryBox.append(makeButton(
+          name.toUpperCase()+'  ·  '+count,
+          ()=>go(name.toLowerCase()==='tiles'?'#tiles':'#category/'+encodeURIComponent(name)),
+          String(name).toLowerCase()===String(activeCategory).toLowerCase()
+        ));
+      });
+      hide(categoryBox,false);
       folderBox.className='folder-bar kandy-route-folder-grid';
       folderBox.replaceChildren();
       folderList(activeCategory).forEach(name=>{
