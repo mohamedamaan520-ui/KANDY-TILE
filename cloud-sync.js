@@ -1,4 +1,5 @@
 /* KANDY TILE cloud sync — Supabase JS v2 */
+  // Main-category navigation and folder assignments are synchronized across devices.
 (() => {
   'use strict';
   const URL = 'https://dthepmehttlimzwgvotk.supabase.co';
