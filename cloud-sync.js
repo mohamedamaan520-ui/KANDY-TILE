@@ -1032,3 +1032,102 @@
     setTimeout(() => document.getElementById('folders')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
   });
 })();
+
+/* KANDY TILE: live random gallery below the homepage discovery cards
+   Uses the live catalogue array, so newly synced products appear automatically. */
+(() => {
+  'use strict';
+  if (document.getElementById('kandy-live-random-gallery')) return;
+
+  const style = document.createElement('style');
+  style.id = 'kandy-live-random-gallery-style';
+  style.textContent = `
+    #kandy-live-random-gallery{max-width:1280px;margin:0 auto;padding:10px 22px 34px}
+    #kandy-live-random-gallery .klrg-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 14px}
+    #kandy-live-random-gallery h2{font-size:clamp(20px,3vw,25px);margin:0;font-weight:900;letter-spacing:-.45px}
+    #kandy-live-random-gallery .klrg-sub{font-size:12px;color:#777;margin:5px 0 0}
+    #kandy-live-random-gallery .klrg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+    #kandy-live-random-gallery .klrg-card{display:block;width:100%;padding:0;text-align:left;overflow:hidden;background:#fff;border:1px solid #e8e8ea;border-radius:13px;color:#171717;cursor:pointer;box-shadow:0 2px 8px #00000008;transition:transform .2s,box-shadow .2s}
+    #kandy-live-random-gallery .klrg-card:hover{transform:translateY(-3px);box-shadow:0 9px 22px #00000012}
+    #kandy-live-random-gallery .klrg-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#f0f0f0}
+    #kandy-live-random-gallery .klrg-info{padding:9px 10px 11px;min-width:0}
+    #kandy-live-random-gallery .klrg-code{font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #kandy-live-random-gallery .klrg-folder{font-size:10px;color:#777;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:700px){#kandy-live-random-gallery{padding:8px 14px 25px}#kandy-live-random-gallery .klrg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+  `;
+  document.head.appendChild(style);
+
+  const section = document.createElement('section');
+  section.id = 'kandy-live-random-gallery';
+  section.setAttribute('aria-label','Random tile designs');
+  section.innerHTML = '<div class="klrg-head"><div><h2>Discover More Designs</h2><p class="klrg-sub">Fresh random designs from all collections · updates every 5 seconds</p></div></div><div class="klrg-grid" id="klrg-grid"></div>';
+  const extras = document.getElementById('kandy-home-extras');
+  const footer = document.querySelector('#public footer');
+  if (extras) extras.insertAdjacentElement('afterend', section);
+  else if (footer) footer.insertAdjacentElement('beforebegin', section);
+  else document.querySelector('#public main')?.appendChild(section);
+
+  let lastIds = [];
+  function shuffle(items) {
+    const result = items.slice();
+    for (let i=result.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [result[i],result[j]]=[result[j],result[i]];
+    }
+    return result;
+  }
+  function renderGallery() {
+    const box = document.getElementById('kandy-live-random-gallery');
+    const grid = document.getElementById('klrg-grid');
+    if (!box || !grid) return;
+    const home = !location.hash || location.hash === '#';
+    box.style.display = home ? '' : 'none';
+    if (!home) return;
+    const source = Array.isArray(tiles) ? tiles.filter(t => t && t.image) : [];
+    if (!source.length) { grid.replaceChildren(); return; }
+    let shuffled = shuffle(source);
+    let picks = shuffled.slice(0, Math.min(10, shuffled.length));
+    if (source.length > 10 && picks.every((item,i) => item.id === lastIds[i])) {
+      picks = shuffled.slice(10,20);
+      if (!picks.length) picks = shuffled.slice(0,10);
+    }
+    lastIds = picks.map(item => item.id);
+    grid.replaceChildren();
+    picks.forEach(tile => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'klrg-card';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = 'Tile ' + String(tile.number || tile.code || '');
+      img.src = tile.image;
+      const info = document.createElement('div');
+      info.className = 'klrg-info';
+      const code = document.createElement('div');
+      code.className = 'klrg-code';
+      code.textContent = tile.code || tile.number || 'Tile design';
+      const folder = document.createElement('div');
+      folder.className = 'klrg-folder';
+      folder.textContent = tile.folder || 'Collection';
+      info.append(code,folder);
+      card.append(img,info);
+      card.addEventListener('click',() => {
+        if (typeof openTile === 'function') openTile(tile.id);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  const previousView = window.view;
+  if (typeof previousView === 'function') {
+    window.view = function() {
+      const result = previousView.apply(this,arguments);
+      renderGallery();
+      return result;
+    };
+  }
+  renderGallery();
+  window.addEventListener('hashchange',renderGallery);
+  window.addEventListener('popstate',renderGallery);
+  window.setInterval(renderGallery,5000);
+})();
