@@ -183,18 +183,32 @@
 
     // Folder metadata is optional for rendering: derive every folder from
     // the tile rows if its metadata query is temporarily unavailable.
-    let folderNames = [];
+    let folderRows = [];
     try {
       const { data, error } = await client
         .from('catalog_folders')
-        .select('name')
+        .select('name,main_category')
         .order('sort_order');
-      if (!error && Array.isArray(data)) folderNames = data.map(row => row.name).filter(Boolean);
+      if (!error && Array.isArray(data)) folderRows = data;
     } catch (_) {}
     const fromTiles = rows.map(row => row.folder).filter(Boolean);
-    folders = [...new Set([...folderNames, ...fromTiles])];
+    folders = [...new Set([...folderRows.map(row => row.name).filter(Boolean), ...fromTiles])];
 
-    // Categories are deliberately not part of the customer catalogue view.
+    let mainCategoryRows = [];
+    try {
+      const { data, error } = await client
+        .from('catalog_main_categories')
+        .select('name')
+        .order('sort_order');
+      if (!error && Array.isArray(data)) mainCategoryRows = data;
+    } catch (_) {}
+    categories = mainCategoryRows.map(row => row.name).filter(Boolean);
+    if (!categories.length) categories = ['TILES'];
+    folderCategories = Object.fromEntries(folders.map(name => {
+      const row = folderRows.find(item => item.name === name);
+      return [name, row?.main_category || 'TILES'];
+    }));
+
     catalogCategories = [];
     tiles = rows.map(row => {
       const { data } = client.storage.from(BUCKET).getPublicUrl(row.image_path);
@@ -272,10 +286,12 @@
     try {
       const paths = new Map();
       for (const tile of tiles) paths.set(tile.id, await uploadTileImage(tile));
-      const folderRows = folders.map((name, i) => ({ name, sort_order: i }));
-      const categoryRows = catalogCategories.map((item, i) => ({ collection: item.collection, name: item.name, sort_order: i }));
-      if (categoryRows.length) {
-        const { error } = await client.from('catalog_categories').upsert(categoryRows, { onConflict: 'collection,name' });
+      const folderRows = folders.map((name, i) => ({
+        name, main_category: folderCategories[name] || categories[0] || 'TILES', sort_order: i
+      }));
+      const mainCategoryRows = categories.map((name, i) => ({ name, sort_order: i }));
+      if (mainCategoryRows.length) {
+        const { error } = await client.from('catalog_main_categories').upsert(mainCategoryRows, { onConflict: 'name' });
         if (error) throw error;
       }
       if (folderRows.length) {
@@ -298,12 +314,12 @@
         const { error } = await client.from('catalog_tiles').delete().in('id', stale);
         if (error) throw error;
       }
-      const { data: oldCategories, error: categoryReadError } = await client.from('catalog_categories').select('collection,name');
+      const { data: oldMainCategories, error: categoryReadError } = await client.from('catalog_main_categories').select('name');
       if (categoryReadError) throw categoryReadError;
-      const keepCategories = new Set(catalogCategories.map(x => x.collection + '::' + x.name));
-      const staleCategories = (oldCategories || []).filter(x => !keepCategories.has(x.collection + '::' + x.name));
-      for (const item of staleCategories) {
-        const { error } = await client.from('catalog_categories').delete().eq('collection', item.collection).eq('name', item.name);
+      const keepCategories = new Set(categories);
+      const staleCategories = (oldMainCategories || []).map(x => x.name).filter(name => !keepCategories.has(name));
+      if (staleCategories.length) {
+        const { error } = await client.from('catalog_main_categories').delete().in('name', staleCategories);
         if (error) throw error;
       }
       const { data: oldFolders, error: folderReadError } = await client.from('catalog_folders').select('name');
@@ -374,6 +390,9 @@
         if (!isCloudAdmin) loadCloudCatalogue().catch(console.error);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'catalog_folders' }, () => {
+        if (!isCloudAdmin) loadCloudCatalogue().catch(console.error);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'catalog_main_categories' }, () => {
         if (!isCloudAdmin) loadCloudCatalogue().catch(console.error);
       })
       .subscribe();
