@@ -2440,6 +2440,7 @@
     const raw = location.hash.replace(/^#\/?/, '');
     if (!raw) return {page:'categories'};
     const parts = raw.split('/');
+    if (parts[0] === 'category' && parts[1]) { try { return {page:'folders',category:decodeURIComponent(parts.slice(1).join('/'))}; } catch (_) { return {page:'categories'}; } }
     if (parts[0].toLowerCase() !== 'tiles') return {page:'categories'};
     if (parts.length >= 3 && parts[1] === 'folder') {
       try { return {page:'products',folder:decodeURIComponent(parts.slice(2).join('/'))}; }
@@ -2506,7 +2507,7 @@
         const count=name.toLowerCase()==='tiles'
           ? total
           : tiles.filter(t=>(folderCategories[t.folder]||'')===name).length;
-        categoryBox.append(makeButton(name.toUpperCase()+'  ·  '+count,()=>go('#tiles'),false));
+        categoryBox.append(makeButton(name.toUpperCase()+'  ·  '+count,()=>go(name.toLowerCase()==='tiles'?'#tiles':'#category/'+encodeURIComponent(name)),false));
       });
       hide(folderBox,true);
       return;
