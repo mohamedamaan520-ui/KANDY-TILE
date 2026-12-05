@@ -52,6 +52,18 @@
     };
   }
 
+  if (typeof view === 'function') {
+    const originalView = view;
+    view = function() {
+      originalView();
+      if (active === 'Select a folder' && !activeCategory) {
+        $('collection-title').textContent = 'Select a Main Category';
+        $('empty').classList.add('hide');
+        $('count').textContent = '';
+      }
+    };
+  }
+
   if (typeof renderSlideshow === 'function') {
     const originalRenderSlideshow = renderSlideshow;
     renderSlideshow = function() {
@@ -61,8 +73,8 @@
       Array.from(box.children).forEach(card => {
         const caption = card.querySelector('span')?.textContent || '';
         const folderName = caption.split(' · ').slice(1).join(' · ');
-        const inFolder = active === 'All Collections' || active === 'Select a folder' || folderName === active;
-        const inCategory = !activeCategory || folderCategories[folderName] === activeCategory;
+        const inFolder = active === 'All Collections' || (active === 'Select a folder' ? !!activeCategory : folderName === active);
+        const inCategory = !!activeCategory && folderCategories[folderName] === activeCategory;
         if (!inFolder || !inCategory) card.remove();
       });
     };
@@ -275,7 +287,7 @@
         image: data.publicUrl, cloudPath: row.image_path
       };
     });
-    active = 'All Collections';
+    active = 'Select a folder';
     activeCategory = null;
     if (typeof renderAdmin === 'function' && isCloudAdmin) renderAdmin();
     if (typeof view === 'function') view();
