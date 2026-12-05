@@ -853,25 +853,35 @@
     const clean = [...new Set(list.map(name => String(name).trim()).filter(Boolean))];
     return clean.length ? clean : ['TILES'];
   }
+  function canonicalCategory(value){
+    const wanted=String(value||'').trim().toLocaleLowerCase();
+    return categoryList().find(name=>String(name).trim().toLocaleLowerCase()===wanted)
+      || categoryList()[0] || 'TILES';
+  }
+  function categoryForFolder(folder){
+    return canonicalCategory(folderCategories[folder] || categoryList()[0] || 'TILES');
+  }
   function folderList(category){
     const names = Array.isArray(folders) ? folders : [];
-    return [...new Set([...names,...tiles.map(t=>t.folder).filter(Boolean)])]
-      .filter(name => (folderCategories[name] || categoryList()[0] || 'TILES') === category);
+    const all = [...new Set([...names,...tiles.map(t=>t.folder).filter(Boolean)])];
+    const wanted=String(category||categoryList()[0]||'TILES').trim().toLocaleLowerCase();
+    return all.filter(name => categoryForFolder(name).toLocaleLowerCase()===wanted);
   }
   function countForFolder(name){ return tiles.filter(t=>t.folder===name).length; }
   function hide(el, yes){ if(el) el.style.display=yes?'none':''; }
 
   function render(){
     const route=getRoute();
-    if (route.page==='products' && !folderList(activeCategory || categoryList()[0]).includes(route.folder)) {
-      route.page='folders';
+    if (route.page==='products') {
+      const folderExists=[...new Set([...(Array.isArray(folders)?folders:[]),...tiles.map(t=>t.folder).filter(Boolean)])].includes(route.folder);
+      if (!folderExists) route.page='folders';
     }
     if (route.page==='categories') {
       activeCategory=null; active='Select a folder';
     } else {
       activeCategory=route.page==='products'
-        ? (folderCategories[route.folder] || categoryList()[0] || 'TILES')
-        : (route.category || categoryList()[0] || 'TILES');
+        ? categoryForFolder(route.folder)
+        : canonicalCategory(route.category || categoryList()[0] || 'TILES');
       active=route.page==='products'?route.folder:'Select a folder';
     }
 
@@ -931,6 +941,11 @@
   }
 
   window.view=render;
+
+  // Refresh the home-page sample with a new random selection every 9 seconds.
+  if (typeof slideTimer !== 'undefined' && slideTimer) clearInterval(slideTimer);
+  slideTimer=setInterval(()=>{ if(typeof renderSlideshow==='function') renderSlideshow(); },9000);
+
   window.addEventListener('popstate',render);
   window.addEventListener('hashchange',render);
   render();
