@@ -978,3 +978,75 @@
   window.addEventListener('hashchange',render);
   render();
 })();
+
+/* KANDY TILE customer-home discovery cards.
+   Added independently so the existing catalogue, folders, admin and Supabase logic stay intact. */
+(() => {
+  'use strict';
+  if (document.getElementById('kandy-home-extras')) return;
+  const categoryBar = document.getElementById('categories');
+  if (!categoryBar) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .kandy-home-extras{max-width:1280px;margin:0 auto;padding:8px 22px 28px}
+    .kandy-home-extras h3{font-size:21px;margin:0;letter-spacing:-.4px}
+    .kandy-home-extras .khe-sub{font-size:12px;color:var(--muted,#6e747b);margin:4px 0 14px}
+    .khe-space-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+    .khe-space-card{background:#fff;border:1px solid var(--line,#e8e8ea);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #17171708}
+    .khe-art{height:112px;position:relative;background:linear-gradient(135deg,#c9b89a,#746a5c 52%,#e5d9c4)}
+    .khe-art.bath{background:linear-gradient(135deg,#dbe2df,#8d9d99 52%,#f1eee7)}
+    .khe-art.kitchen{background:linear-gradient(135deg,#d3c2a8,#887766 52%,#eee2d0)}
+    .khe-art.outdoor{background:linear-gradient(135deg,#b6b69c,#68705c 52%,#ded1b8)}
+    .khe-art:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 48px,#ffffff35 49px 51px),repeating-linear-gradient(0deg,transparent 0 48px,#ffffff35 49px 51px)}
+    .khe-copy{padding:11px 12px}.khe-copy strong{font-size:13px}.khe-copy p{font-size:11px;color:var(--muted,#6e747b);margin:3px 0 0}
+    .khe-tools{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:17px}
+    .khe-tool{background:#fff;border:1px solid var(--line,#e8e8ea);border-radius:13px;padding:14px}
+    .khe-tool strong{font-size:13px;display:block;margin-bottom:5px}
+    .khe-tool p{font-size:11px;color:var(--muted,#6e747b);margin:0 0 10px}
+    .khe-search-row{display:flex;gap:7px}
+    .khe-search-row input{min-width:0;flex:1;border:1px solid #ddd;border-radius:9px;padding:10px;font:inherit;font-size:12px}
+    .khe-search-row button,.khe-link{border:0;border-radius:9px;background:#202124;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .khe-link.gold{background:#c6a45b;color:#171717}
+    @media(max-width:650px){.kandy-home-extras{padding:5px 14px 22px}.khe-space-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.khe-art{height:92px}.khe-tools{grid-template-columns:1fr}.kandy-home-extras h3{font-size:19px}}
+  `;
+  document.head.appendChild(style);
+
+  const section = document.createElement('section');
+  section.id = 'kandy-home-extras';
+  section.className = 'kandy-home-extras';
+  section.innerHTML = `
+    <h3>Explore by Space</h3>
+    <p class="khe-sub">Ideas and inspiration for every corner of your home</p>
+    <div class="khe-space-grid">
+      <article class="khe-space-card"><div class="khe-art"></div><div class="khe-copy"><strong>Living Room</strong><p>Elegant designs for welcoming spaces</p></div></article>
+      <article class="khe-space-card"><div class="khe-art bath"></div><div class="khe-copy"><strong>Bathroom</strong><p>Fresh looks for walls and floors</p></div></article>
+      <article class="khe-space-card"><div class="khe-art kitchen"></div><div class="khe-copy"><strong>Kitchen</strong><p>Practical style for everyday living</p></div></article>
+      <article class="khe-space-card"><div class="khe-art outdoor"></div><div class="khe-copy"><strong>Outdoor</strong><p>Durable designs for open spaces</p></div></article>
+    </div>
+    <div class="khe-tools">
+      <div class="khe-tool"><strong>Find Your Tile</strong><p>Search by tile number or product code.</p><div class="khe-search-row"><input id="khe-search-input" placeholder="e.g. GC 22667A" aria-label="Search tile number or product code"><button type="button" id="khe-search-button">Search</button></div></div>
+      <div class="khe-tool"><strong>Browse Collections</strong><p>Open the existing folders and explore all designs.</p><a class="khe-link gold" href="#folders" id="khe-browse">Explore collections →</a></div>
+      <div class="khe-tool"><strong>Need Help Choosing?</strong><p>Ask our team about designs, availability and prices.</p><a class="khe-link" href="https://wa.me/94713222888" target="_blank" rel="noopener">WhatsApp KANDY TILE ↗</a></div>
+    </div>`;
+
+  categoryBar.insertAdjacentElement('afterend', section);
+
+  const runSearch = () => {
+    const source = document.getElementById('khe-search-input');
+    const target = document.getElementById('search');
+    if (!source || !target) return;
+    target.value = source.value.trim();
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    if (typeof window.view === 'function') window.view();
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.focus({ preventScroll: true });
+  };
+  document.getElementById('khe-search-button').addEventListener('click', runSearch);
+  document.getElementById('khe-search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runSearch();
+  });
+  document.getElementById('khe-browse').addEventListener('click', () => {
+    setTimeout(() => document.getElementById('folders')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
+  });
+})();
