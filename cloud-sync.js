@@ -477,8 +477,27 @@
   });
   // Public visitors receive live catalogue changes from other devices.
   subscribeRealtime();
-  // Public visitors always read the shared cloud catalogue when it has been seeded.
-  loadCloudCatalogue().catch(err => console.warn('Cloud catalogue not loaded; showing built-in catalogue:', err));
+  // Public visitors always read the complete shared cloud catalogue.
+  // Do not leave the embedded 87-design sample looking like the live total while
+  // the cloud request is pending; retry transient failures and report a clear state.
+  async function loadPublicCatalogue(attempt = 1) {
+    const pill = $('total-pill');
+    if (attempt === 1 && pill) pill.textContent = 'Loading tile designs...';
+    try {
+      const loaded = await loadCloudCatalogue();
+      if (!loaded) throw new Error('The shared catalogue returned no tile records.');
+    } catch (err) {
+      console.warn('KANDY TILE public catalogue load attempt ' + attempt + ' failed:', err);
+      if (attempt < 4) {
+        setTimeout(() => loadPublicCatalogue(attempt + 1), 1500 * attempt);
+        return;
+      }
+      if (pill) pill.textContent = 'Catalogue could not load — please refresh';
+      const count = $('count');
+      if (count) count.textContent = 'Could not connect to the shared catalogue. Please refresh the page.';
+    }
+  }
+  loadPublicCatalogue();
 
   // Water-glass styling is intentionally scoped to the Admin Login panel.
   (function applyWaterGlassLogin() {
@@ -2460,7 +2479,11 @@
     return b;
   }
   function categoryList(){
-    return Array.isArray(categories) ? categories : ['TILES'];
+    // Customer catalogue starts with TILES only. Other main categories remain
+    // untouched in Supabase and in the admin manager.
+    const list = Array.isArray(categories) ? categories : [];
+    const tilesCategory = list.find(name => String(name).trim().toUpperCase() === 'TILES');
+    return [tilesCategory || 'TILES'];
   }
   function folderList(category){
     const names = Array.isArray(folders) ? folders : [];
