@@ -10,6 +10,63 @@
   let catalogCategories = window.kandyCatalogCategories || [];
   Object.defineProperty(window, 'kandyCatalogCategories', { configurable: true, get: () => catalogCategories, set: value => { catalogCategories = Array.isArray(value) ? value : []; } });
   const $ = id => document.getElementById(id);
+
+  // Extend the existing admin UI without replacing its original layout.
+  function refreshMainCategoryAdminUI() {
+    const heading = document.querySelector('#dashboard .admin-panel h3');
+    if (heading && heading.textContent.trim() === 'Manage categories') heading.textContent = 'Manage Main Categories';
+    const categoryInput = $('new-category');
+    if (categoryInput) categoryInput.placeholder = 'New Main Category name';
+    const manager = $('folder-manager');
+    if (!manager) return;
+    Array.from(manager.children).forEach((row, index) => {
+      const folderName = folders[index];
+      if (!folderName || row.querySelector('[data-main-category-select]')) return;
+      const select = document.createElement('select');
+      select.setAttribute('data-main-category-select', 'true');
+      select.setAttribute('aria-label', 'Main category for ' + folderName);
+      select.style.cssText = 'padding:10px;border:1px solid #ccc;border-radius:9px;max-width:100%';
+      select.innerHTML = categories.map(name =>
+        '<option value="' + String(name).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '">' +
+        String(name).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</option>'
+      ).join('');
+      select.value = folderCategories[folderName] || categories[0] || 'TILES';
+      select.addEventListener('change', () => {
+        folderCategories[folderName] = select.value;
+        if (save()) {
+          renderAdmin();
+          view();
+        }
+      });
+      const label = row.querySelector('strong');
+      if (label) label.insertAdjacentElement('afterend', select);
+      else row.prepend(select);
+    });
+  }
+
+  if (typeof renderAdmin === 'function') {
+    const originalRenderAdmin = renderAdmin;
+    renderAdmin = function() {
+      originalRenderAdmin();
+      refreshMainCategoryAdminUI();
+    };
+  }
+
+  if (typeof renderSlideshow === 'function') {
+    const originalRenderSlideshow = renderSlideshow;
+    renderSlideshow = function() {
+      originalRenderSlideshow();
+      const box = $('slideshow');
+      if (!box) return;
+      Array.from(box.children).forEach(card => {
+        const caption = card.querySelector('span')?.textContent || '';
+        const folderName = caption.split(' · ').slice(1).join(' · ');
+        const inFolder = active === 'All Collections' || active === 'Select a folder' || folderName === active;
+        const inCategory = !activeCategory || folderCategories[folderName] === activeCategory;
+        if (!inFolder || !inCategory) card.remove();
+      });
+    };
+  }
   const msg = value => { const el = $('login-message'); if (el) el.textContent = value; };
   const friendly = e => e?.message || String(e || 'Unknown error');
   const adminPanel = $('login-panel');
