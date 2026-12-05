@@ -75,8 +75,8 @@
       Array.from(box.children).forEach(card => {
         const caption = card.querySelector('span')?.textContent || '';
         const folderName = caption.split(' · ').slice(1).join(' · ');
-        const inFolder = active === 'All Collections' || (active === 'Select a folder' ? !!activeCategory : folderName === active);
-        const inCategory = !!activeCategory && folderCategories[folderName] === activeCategory;
+        const inFolder = active === 'All Collections' || active === 'Select a folder' || folderName === active;
+        const inCategory = !activeCategory || folderCategories[folderName] === activeCategory;
         if (!inFolder || !inCategory) card.remove();
       });
     };
@@ -578,7 +578,7 @@
  const $id=id=>document.getElementById(id);
  const style=document.createElement('style');
  style.id='kandy-customer-category-first-v5-style';
- style.textContent='#categories{display:flex!important;flex-wrap:wrap!important;gap:9px!important;align-items:center!important;margin:0 0 12px!important}#folders{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 22px}#slideshow{display:none!important}#folders .folder,#categories .folder{cursor:pointer!important}';
+ style.textContent='#categories{display:flex!important;flex-wrap:wrap!important;gap:7px!important;align-items:center!important;margin:0 0 8px!important}#categories .folder{padding:7px 12px!important;border-radius:999px!important;font-size:12px!important;min-height:0!important;font-weight:800!important}#folders{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 22px}#folders .folder,#categories .folder{cursor:pointer!important}#slideshow{display:grid!important}';
  document.head.appendChild(style);
  function getFolders(){
   try{
@@ -801,11 +801,11 @@
     #kandy-route-heading h2{font-size:clamp(23px,4vw,30px);margin:0;font-weight:900}
     #kandy-route-heading p{color:#777;margin:5px 0 0;font-size:13px}
     #kandy-route-heading .folder{white-space:nowrap}
-    #categories.kandy-route-category-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px!important;margin:8px 0 24px!important}
-    #categories.kandy-route-category-grid .folder{min-height:105px;text-align:left;padding:22px;border-radius:16px;font-size:19px;box-shadow:0 5px 18px #0000000a}
+    #categories.kandy-route-category-grid{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:7px!important;margin:8px 0 8px!important}
+    #categories.kandy-route-category-grid .folder{min-height:0;text-align:center;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 2px 7px #00000008;white-space:nowrap}
     #folders.kandy-route-folder-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px!important;margin:8px 0 24px!important}
     #folders.kandy-route-folder-grid .folder{min-height:78px;text-align:left;padding:17px;border-radius:14px}
-    @media(max-width:600px){#categories.kandy-route-category-grid{grid-template-columns:1fr 1fr}#categories.kandy-route-category-grid .folder{min-height:85px;padding:14px;font-size:16px}#folders.kandy-route-folder-grid{grid-template-columns:1fr 1fr;gap:9px!important}#folders.kandy-route-folder-grid .folder{padding:13px 10px;font-size:13px}}
+    @media(max-width:600px){#categories.kandy-route-category-grid{display:flex!important;flex-wrap:wrap!important;gap:6px!important}#categories.kandy-route-category-grid .folder{min-height:0;padding:7px 10px;font-size:11px}#folders.kandy-route-folder-grid{grid-template-columns:1fr 1fr;gap:9px!important}#folders.kandy-route-folder-grid .folder{padding:13px 10px;font-size:13px}}
   `;
   document.head.appendChild(style);
 
@@ -848,11 +848,10 @@
     return b;
   }
   function categoryList(){
-    // Customer catalogue starts with TILES only. Other main categories remain
-    // untouched in Supabase and in the admin manager.
+    // Show every configured main category on the visitor home page.
     const list = Array.isArray(categories) ? categories : [];
-    const tilesCategory = list.find(name => String(name).trim().toUpperCase() === 'TILES');
-    return [tilesCategory || 'TILES'];
+    const clean = [...new Set(list.map(name => String(name).trim()).filter(Boolean))];
+    return clean.length ? clean : ['TILES'];
   }
   function folderList(category){
     const names = Array.isArray(folders) ? folders : [];
@@ -881,7 +880,7 @@
     const total=Array.isArray(tiles)?tiles.length:0;
     if(pill) pill.textContent=total+' tile designs';
     hide(hero,route.page!=='categories');
-    hide(slideshow,true);
+    hide(slideshow,route.page!=='categories');
     hide(categoryBox,false);
     hide(folderBox,false);
     hide(toolbar,route.page!=='products');
