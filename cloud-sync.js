@@ -61,6 +61,7 @@
         $('empty').classList.add('hide');
         $('count').textContent = '';
       }
+      if (typeof renderSlideshow === 'function') renderSlideshow();
     };
   }
 
