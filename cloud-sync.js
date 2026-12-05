@@ -800,7 +800,7 @@
     #kandy-route-heading h2{font-size:clamp(23px,4vw,30px);margin:0;font-weight:900}
     #kandy-route-heading p{color:#777;margin:5px 0 0;font-size:13px}
     #kandy-route-heading .folder{white-space:nowrap}
-    #categories.kandy-route-category-grid{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:7px!important;margin:8px 0 8px!important}
+    #categories.kandy-route-category-grid{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:7px!important;margin:8px 0 8px!important;position:sticky;top:60px;z-index:6;background:#f7f7f7;padding:10px 0;border-bottom:1px solid #e8e8ea}
     #categories.kandy-route-category-grid .folder{min-height:0;text-align:center;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 2px 7px #00000008;white-space:nowrap}
     #folders.kandy-route-folder-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px!important;margin:8px 0 24px!important}
     #folders.kandy-route-folder-grid .folder{min-height:78px;text-align:left;padding:17px;border-radius:14px}
@@ -942,11 +942,25 @@
       return;
     }
 
-    const back=makeButton('← All Folders',()=>go('#tiles'),false);
     const title=document.createElement('div');
     title.innerHTML='<h2>'+route.folder+'</h2><p>'+countForFolder(route.folder)+' tile designs</p>';
-    heading.append(back,title);
-    hide(categoryBox,true);
+    heading.append(title);
+
+    // Keep main-category shortcuts visible inside an opened folder too.
+    // Selecting another category navigates directly to that category's folders.
+    categoryBox.className='category-bar kandy-route-category-grid';
+    categoryBox.replaceChildren();
+    categoryList().forEach(name=>{
+      const count=name.toLowerCase()==='tiles'
+        ? total
+        : tiles.filter(t=>(folderCategories[t.folder]||'')===name).length;
+      categoryBox.append(makeButton(
+        name.toUpperCase()+'  ·  '+count,
+        ()=>go(name.toLowerCase()==='tiles'?'#tiles':'#category/'+encodeURIComponent(name)),
+        String(name).toLowerCase()===String(activeCategory).toLowerCase()
+      ));
+    });
+    hide(categoryBox,false);
     folderBox.className='folder-bar';
     folderBox.replaceChildren();
     if(toolbar) toolbar.style.display='flex';
