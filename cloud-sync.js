@@ -1132,16 +1132,96 @@
   window.setInterval(renderGallery,5000);
 })();
 
-/* Dedicated public cover image — leaves catalogue products and data untouched. */
+/* KANDY TILE premium cover — replaces the old room-photo cover only. */
 (() => {
-  const coverImage = 'https://images.unsplash.com/photo-1771239048293-72abf673adb2?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000';
+  if (document.getElementById('kandy-premium-cover-style')) return;
+  const style = document.createElement('style');
+  style.id = 'kandy-premium-cover-style';
+  style.textContent = `
+    #public .hero{
+      color:#fff;
+      background:
+        radial-gradient(ellipse at 92% 82%,rgba(177,22,30,.42),transparent 42%),
+        linear-gradient(112deg,#050505 0%,#101010 54%,#27090d 100%);
+      position:relative;overflow:hidden;
+    }
+    #public .hero:after{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.34;
+      background:linear-gradient(132deg,transparent 0 57%,rgba(218,171,76,.8) 57.15%,transparent 57.7%),
+                 linear-gradient(160deg,transparent 0 82%,rgba(218,171,76,.45) 82.15%,transparent 82.6%);
+    }
+    #public .hero-inner{position:relative;z-index:1;gap:28px;padding-top:42px;padding-bottom:42px}
+    #public .hero .eyebrow{color:#e8bd68}
+    #public .hero h1{max-width:720px}
+    #public .hero h1:after{content:"";display:block;width:56px;height:4px;background:#d71920;margin-top:13px}
+    #public .hero-graphic{
+      display:block!important;position:relative;flex:0 0 min(39%,390px);
+      width:min(39%,390px);height:260px;border:0;border-radius:0;overflow:visible;
+      box-shadow:none;transform:none;background:transparent;
+    }
+    #public .hero-graphic img{display:none!important}
+    #public .hero-graphic .kandy-cover-stage{
+      position:absolute;inset:0;perspective:900px;overflow:hidden;
+      background:radial-gradient(ellipse at 55% 93%,#8d682d55,transparent 42%);
+    }
+    #public .kandy-cover-stage:before{
+      content:"";position:absolute;left:2%;right:-4%;bottom:5%;height:20%;
+      background:linear-gradient(180deg,#292522,#080808 70%);transform:skewY(-5deg);
+      box-shadow:0 18px 24px #0009;border-top:1px solid #d5a84d;
+    }
+    #public .kandy-slab{
+      position:absolute;bottom:17%;width:35%;height:75%;border:1px solid #ffffff66;
+      border-radius:3px;box-shadow:12px 15px 22px #0009;transform:skewY(-4deg) rotateY(-13deg);
+    }
+    #public .kandy-slab.one{right:3%;height:82%;background:linear-gradient(135deg,#e8d5b2,#b79b70 45%,#f4e8d3)}
+    #public .kandy-slab.two{right:24%;height:72%;background:linear-gradient(135deg,#a9adb0,#656b70 48%,#d0d0cc)}
+    #public .kandy-slab.three{
+      right:45%;height:63%;
+      background-color:#e9e7e1;
+      background-image:repeating-linear-gradient(145deg,transparent 0 35px,#b8b6ae55 36px,#fff9 38px,transparent 40px 72px),
+                       linear-gradient(135deg,#fff,#c9c8c2);
+    }
+    #public .kandy-cover-plant{position:absolute;left:5%;bottom:16%;width:22%;height:45%;z-index:2}
+    #public .kandy-cover-plant:before{
+      content:"";position:absolute;left:34%;bottom:0;width:34%;height:31%;
+      background:linear-gradient(90deg,#765021,#e1b85d 48%,#7b5425);border-radius:2px 2px 8px 8px;
+      box-shadow:0 7px 10px #0008;
+    }
+    #public .kandy-cover-plant:after{
+      content:"";position:absolute;left:0;bottom:27%;width:100%;height:72%;
+      background:radial-gradient(ellipse at 50% 95%,#7bb348 0 8%,transparent 9%),
+      conic-gradient(from 205deg at 50% 100%,transparent 0 8%,#3d773c 9% 15%,transparent 16% 23%,#5c963e 24% 30%,transparent 31% 38%,#39733b 39% 45%,transparent 46% 53%,#78a947 54% 60%,transparent 61% 68%,#2f6939 69% 75%,transparent 76% 100%);
+      filter:drop-shadow(0 2px 3px #0008);
+    }
+    @media(max-width:650px){
+      #public .hero-inner{padding:26px 17px 24px;gap:10px;align-items:center}
+      #public .hero-inner>div:first-child{min-width:0;flex:1}
+      #public .hero h1{font-size:clamp(28px,7vw,39px);letter-spacing:-1px}
+      #public .hero p{font-size:13px;line-height:1.55}
+      #public .hero-graphic{display:block!important;flex:0 0 34%;width:34%;height:155px;min-width:100px}
+      #public .kandy-slab{width:39%}
+      #public .kandy-slab.two{right:24%}
+      #public .kandy-slab.three{right:45%}
+      #public .hero .contact{gap:7px}
+      #public .hero .contact-action{font-size:11px;padding:9px 10px;width:auto}
+      #public .hero .pill{font-size:10px;padding:6px 9px}
+    }
+    @media(max-width:390px){
+      #public .hero-inner{padding-left:13px;padding-right:13px;gap:5px}
+      #public .hero-graphic{flex-basis:31%;width:31%;height:130px;min-width:88px}
+      #public .hero h1{font-size:27px}
+      #public .hero p{font-size:12px}
+    }
+  `;
+  document.head.appendChild(style);
   const setCover = () => {
     const cover = document.getElementById('cover');
-    if (cover) cover.innerHTML = '<img alt="Luxury modern bathroom cover" src="' + coverImage + '">';
+    if (!cover) return;
+    cover.innerHTML = '<div class="kandy-cover-stage" aria-label="Premium marble tile display"><div class="kandy-slab one"></div><div class="kandy-slab two"></div><div class="kandy-slab three"></div><div class="kandy-cover-plant"></div></div>';
   };
+  setCover();
   if (typeof view === 'function') {
     const previousView = view;
-    view = function() { previousView(); setCover(); };
+    view = function() { previousView.apply(this, arguments); setCover(); };
   }
-  setCover();
 })();
