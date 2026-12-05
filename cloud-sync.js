@@ -1131,3 +1131,17 @@
   window.addEventListener('popstate',renderGallery);
   window.setInterval(renderGallery,5000);
 })();
+
+/* Dedicated public cover image — leaves catalogue products and data untouched. */
+(() => {
+  const coverImage = 'https://images.unsplash.com/photo-1771239048293-72abf673adb2?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000';
+  const setCover = () => {
+    const cover = document.getElementById('cover');
+    if (cover) cover.innerHTML = '<img alt="Luxury modern bathroom cover" src="' + coverImage + '">';
+  };
+  if (typeof view === 'function') {
+    const previousView = view;
+    view = function() { previousView(); setCover(); };
+  }
+  setCover();
+})();
