@@ -2392,3 +2392,154 @@
   })();
 
 })();
+
+
+/* KANDY TILE: full-page category -> folders -> product navigation.
+   Reads the complete Supabase catalogue already loaded by cloud-sync.js.
+   This changes customer navigation only; admin/data workflows remain untouched. */
+(function kandyTilesDedicatedPageV1(){
+  if (window.__kandyTilesDedicatedPageV1) return;
+  window.__kandyTilesDedicatedPageV1 = true;
+  const baseView = window.view;
+  if (typeof baseView !== 'function') return;
+  const $ = id => document.getElementById(id);
+  const main = document.querySelector('#public main');
+  if (!main) return;
+
+  const style = document.createElement('style');
+  style.id = 'kandy-tiles-dedicated-page-style';
+  style.textContent = `
+    #kandy-route-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+    #kandy-route-heading h2{font-size:clamp(23px,4vw,30px);margin:0;font-weight:900}
+    #kandy-route-heading p{color:#777;margin:5px 0 0;font-size:13px}
+    #kandy-route-heading .folder{white-space:nowrap}
+    #categories.kandy-route-category-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px!important;margin:8px 0 24px!important}
+    #categories.kandy-route-category-grid .folder{min-height:105px;text-align:left;padding:22px;border-radius:16px;font-size:19px;box-shadow:0 5px 18px #0000000a}
+    #folders.kandy-route-folder-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px!important;margin:8px 0 24px!important}
+    #folders.kandy-route-folder-grid .folder{min-height:78px;text-align:left;padding:17px;border-radius:14px}
+    @media(max-width:600px){#categories.kandy-route-category-grid{grid-template-columns:1fr 1fr}#categories.kandy-route-category-grid .folder{min-height:85px;padding:14px;font-size:16px}#folders.kandy-route-folder-grid{grid-template-columns:1fr 1fr;gap:9px!important}#folders.kandy-route-folder-grid .folder{padding:13px 10px;font-size:13px}}
+  `;
+  document.head.appendChild(style);
+
+  let heading = $('kandy-route-heading');
+  if (!heading) {
+    heading = document.createElement('section');
+    heading.id = 'kandy-route-heading';
+    main.insertBefore(heading, main.firstChild);
+  }
+  const hero = document.querySelector('#public .hero');
+  const categoryBox = $('categories');
+  const folderBox = $('folders');
+  const slideshow = $('slideshow');
+  const toolbar = document.querySelector('#public .toolbar');
+  const grid = $('grid');
+  const empty = $('empty');
+  const pill = $('total-pill');
+
+  function getRoute(){
+    const raw = location.hash.replace(/^#\/?/, '');
+    if (!raw) return {page:'categories'};
+    const parts = raw.split('/');
+    if (parts[0].toLowerCase() !== 'tiles') return {page:'categories'};
+    if (parts.length >= 3 && parts[1] === 'folder') {
+      try { return {page:'products',folder:decodeURIComponent(parts.slice(2).join('/'))}; }
+      catch (_) { return {page:'folders'}; }
+    }
+    return {page:'folders'};
+  }
+  function go(hash){
+    history.pushState(null,'',hash || location.pathname + location.search);
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function makeButton(label, action, active){
+    const b=document.createElement('button');
+    b.type='button'; b.className='folder'+(active?' active':''); b.textContent=label;
+    b.addEventListener('click',action);
+    return b;
+  }
+  function categoryList(){
+    return Array.isArray(categories) ? categories : ['TILES'];
+  }
+  function folderList(category){
+    const names = Array.isArray(folders) ? folders : [];
+    return [...new Set([...names,...tiles.map(t=>t.folder).filter(Boolean)])]
+      .filter(name => (folderCategories[name] || categoryList()[0] || 'TILES') === category);
+  }
+  function countForFolder(name){ return tiles.filter(t=>t.folder===name).length; }
+  function hide(el, yes){ if(el) el.style.display=yes?'none':''; }
+
+  function render(){
+    const route=getRoute();
+    if (route.page==='products' && !folderList(activeCategory || categoryList()[0]).includes(route.folder)) {
+      route.page='folders';
+    }
+    if (route.page==='categories') {
+      activeCategory=null; active='Select a folder';
+    } else {
+      activeCategory=route.page==='products'
+        ? (folderCategories[route.folder] || categoryList()[0] || 'TILES')
+        : (route.category || categoryList()[0] || 'TILES');
+      active=route.page==='products'?route.folder:'Select a folder';
+    }
+
+    // Let the established renderer build product cards, search, sort and prices.
+    baseView();
+    const total=Array.isArray(tiles)?tiles.length:0;
+    if(pill) pill.textContent=total+' tile designs';
+    hide(hero,route.page!=='categories');
+    hide(slideshow,true);
+    hide(categoryBox,false);
+    hide(folderBox,false);
+    hide(toolbar,route.page!=='products');
+    hide(grid,route.page!=='products');
+    hide(empty,true);
+    heading.replaceChildren();
+
+    if(route.page==='categories'){
+      const title=document.createElement('div');
+      title.innerHTML='<h2>Main Categories</h2><p>'+total+' tile designs across all collections</p>';
+      heading.append(title);
+      categoryBox.className='category-bar kandy-route-category-grid';
+      categoryBox.replaceChildren();
+      categoryList().forEach(name=>{
+        const count=name.toLowerCase()==='tiles'
+          ? total
+          : tiles.filter(t=>(folderCategories[t.folder]||'')===name).length;
+        categoryBox.append(makeButton(name.toUpperCase()+'  ·  '+count,()=>go('#tiles'),false));
+      });
+      hide(folderBox,true);
+      return;
+    }
+
+    if(route.page==='folders'){
+      const back=makeButton('← Main Categories',()=>go(''),false);
+      const title=document.createElement('div');
+      title.innerHTML='<h2>'+(activeCategory||'TILES')+'</h2><p>'+total+' tile designs · '+folderList(activeCategory).length+' folders</p>';
+      heading.append(back,title);
+      hide(categoryBox,true);
+      folderBox.className='folder-bar kandy-route-folder-grid';
+      folderBox.replaceChildren();
+      folderList(activeCategory).forEach(name=>{
+        folderBox.append(makeButton(name+'  ·  '+countForFolder(name),()=>go('#tiles/folder/'+encodeURIComponent(name)),false));
+      });
+      return;
+    }
+
+    const back=makeButton('← All Folders',()=>go('#tiles'),false);
+    const title=document.createElement('div');
+    title.innerHTML='<h2>'+route.folder+'</h2><p>'+countForFolder(route.folder)+' tile designs</p>';
+    heading.append(back,title);
+    hide(categoryBox,true);
+    folderBox.className='folder-bar';
+    folderBox.replaceChildren();
+    if(toolbar) toolbar.style.display='flex';
+    if(grid) grid.style.display='grid';
+    if(empty) empty.style.display='none';
+  }
+
+  window.view=render;
+  window.addEventListener('popstate',render);
+  window.addEventListener('hashchange',render);
+  render();
+})();
