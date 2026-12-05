@@ -2179,18 +2179,18 @@
  new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
-/* KANDY TILE customer catalogue: original global data and original tile renderer.
-   Customer-only: all folders, all 160 designs by default, no category row or 10-photo strip.
-   Admin UI and saved data remain untouched. */
-(function kandyCustomerFoldersAndAllTilesV4(){
- if(window.__kandyCustomerFoldersAndAllTilesV4)return;
- window.__kandyCustomerFoldersAndAllTilesV4=true;
+/* KANDY TILE customer catalogue: category-first navigation.
+   Customer-only: show main categories first, then their folders, then designs.
+   Keep admin management, saved catalogue data, and product records unchanged. */
+(function kandyCustomerCategoryFirstV5(){
+ if(window.__kandyCustomerCategoryFirstV5)return;
+ window.__kandyCustomerCategoryFirstV5=true;
  const originalView=window.view;
  if(typeof originalView!=='function')return;
  const $id=id=>document.getElementById(id);
  const style=document.createElement('style');
- style.id='kandy-customer-folders-v4-style';
- style.textContent='#categories{display:none!important}#slideshow{display:none!important}#folders{display:flex!important;flex-wrap:wrap!important;gap:9px!important;align-items:center!important}#folders .folder{cursor:pointer!important}';
+ style.id='kandy-customer-category-first-v5-style';
+ style.textContent='#categories{display:flex!important;flex-wrap:wrap!important;gap:9px!important;align-items:center!important;margin:0 0 12px!important}#folders{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 22px}#slideshow{display:none!important}#folders .folder,#categories .folder{cursor:pointer!important}';
  document.head.appendChild(style);
  function getFolders(){
   try{
@@ -2199,47 +2199,79 @@
    return [...new Set([...fromGlobal,...fromTiles].map(x=>String(x).trim()).filter(Boolean))];
   }catch(_){return []}
  }
- function drawFolders(){
-  const box=$id('folders'),names=getFolders();
-  if(!box||!names.length)return;
+ function getCategories(){
+  try{
+   const list=Array.isArray(categories)?categories.map(x=>String(x).trim()).filter(Boolean):[];
+   return list.length?list:['Tiles'];
+  }catch(_){return ['Tiles']}
+ }
+ function getFolderCategory(name){
+  try{return (folderCategories&&folderCategories[name])||getCategories()[0]}catch(_){return getCategories()[0]}
+ }
+ function isFolderSelected(){return getFolders().includes(active)}
+ function drawCategories(){
+  const box=$id('categories');if(!box)return;
   box.replaceChildren();
-  const all=document.createElement('button');
-  all.type='button';all.className='folder'+(active==='All Collections'?' active':'');
-  all.textContent='All Folders (160)';
-  all.onclick=()=>{active='All Collections';activeCategory=null;$id('search').value='';window.view();};
-  box.appendChild(all);
-  names.forEach(name=>{
+  const list=getCategories();
+  if(activeCategory){
+   const back=document.createElement('button');back.type='button';back.className='folder';
+   back.textContent='← Main Categories';
+   back.onclick=()=>{activeCategory=null;active='Select a folder';$id('search').value='';window.view()};
+   box.appendChild(back);
+  }
+  list.forEach(name=>{
+   const b=document.createElement('button');b.type='button';
+   b.className='folder'+(activeCategory===name?' active':'');
+   b.textContent=name.toLowerCase()==='tiles'?'TILES':name;
+   b.onclick=()=>{activeCategory=name;active='Select a folder';$id('search').value='';window.view()};
+   box.appendChild(b);
+  });
+ }
+ function drawFolders(){
+  const box=$id('folders');if(!box)return;
+  box.replaceChildren();
+  if(!activeCategory){box.style.display='none';return}
+  box.style.display='flex';
+  const back=document.createElement('button');back.type='button';back.className='folder';
+  back.textContent='← Folders';
+  back.onclick=()=>{active='Select a folder';$id('search').value='';window.view()};
+  box.appendChild(back);
+  getFolders().filter(name=>getFolderCategory(name)===activeCategory).forEach(name=>{
    const b=document.createElement('button');b.type='button';
    b.className='folder'+(active===name?' active':'');
    let count=0;try{count=tiles.filter(t=>t.folder===name).length}catch(_){}
    b.textContent=name+' ('+count+')';
-   b.onclick=()=>{active=name;activeCategory=null;$id('search').value='';window.view();};
+   b.onclick=()=>{active=name;$id('search').value='';window.view()};
    box.appendChild(b);
   });
  }
  window.view=function(){
-  try{
-   activeCategory=null;
-   if(active!=='All Collections'&&!getFolders().includes(active))active='All Collections';
-  }catch(_){}
   const result=originalView.apply(this,arguments);
-  const cat=$id('categories');if(cat)cat.style.setProperty('display','none','important');
-  const slides=$id('slideshow');if(slides)slides.style.setProperty('display','none','important');
+  drawCategories();
   drawFolders();
+  const selected=isFolderSelected()&&!!activeCategory;
+  const toolbar=$id('collection-title')?.closest('.toolbar');
+  const grid=$id('grid'),empty=$id('empty');
+  if(toolbar)toolbar.style.display=selected?'flex':'none';
+  if(grid)grid.style.display=selected?'grid':'none';
+  if(empty)empty.style.display='none';
+  const count=$id('count');
+  if(count&&!selected)count.textContent=activeCategory?'Select a folder to view its designs':'Select a main category to view its folders';
+  const title=$id('collection-title');
+  if(title&&!selected)title.textContent=activeCategory?'Select a Folder':'Main Categories';
+  const categoryBox=$id('categories');
+  if(categoryBox)categoryBox.style.display='flex';
   return result;
  };
  function start(){
-  const cat=$id('categories');if(cat)cat.style.setProperty('display','none','important');
-  const slides=$id('slideshow');if(slides)slides.style.setProperty('display','none','important');
   if(typeof window.view==='function')window.view();
   const observer=new MutationObserver(()=>{
-   const c=$id('categories');if(c)c.style.setProperty('display','none','important');
-   const sl=$id('slideshow');if(sl)sl.style.setProperty('display','none','important');
+   const slide=$id('slideshow');if(slide)slide.style.setProperty('display','none','important');
   });
   observer.observe(document.body,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-
+})();
   // Price field: keep the existing catalogue UI and workflows, extending only product pricing.
   (function addProductPriceFeature(){
     if (window.__kandyProductPriceFeatureV1) return;
