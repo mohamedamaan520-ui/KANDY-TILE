@@ -1225,3 +1225,59 @@
     view = function() { previousView.apply(this, arguments); setCover(); };
   }
 })();
+
+
+/* KANDY TILE: set the requested bathroom retreat image as the main hero cover only. */
+(() => {
+  const imageUrl = 'https://i.ibb.co/d32rbzM/Luxurious-Marble-Bathroom-Retreat.png';
+  const style = document.createElement('style');
+  style.id = 'kandy-main-cover-image-style';
+  style.textContent = `
+    #public .hero-graphic{
+      display:block!important;position:relative;flex:0 0 min(43%,520px);
+      width:min(43%,520px);height:290px;min-width:0;overflow:hidden;
+      border:1px solid rgba(218,171,76,.65);border-radius:16px;
+      box-shadow:0 18px 42px #0008;transform:none;background:#171717;
+    }
+    #public .hero-graphic img{
+      display:block!important;width:100%;height:100%;object-fit:cover;
+      object-position:center;border:0;border-radius:0;
+    }
+    #public .hero-graphic .kandy-cover-stage{display:none!important}
+    @media(max-width:650px){
+      #public .hero-inner{align-items:center}
+      #public .hero-graphic{display:block!important;flex:0 0 35%;width:35%;height:155px;min-width:96px}
+    }
+    @media(max-width:390px){
+      #public .hero-graphic{flex-basis:32%;width:32%;height:132px;min-width:86px}
+    }
+  `;
+  document.head.appendChild(style);
+
+  const setMainCover = () => {
+    const cover = document.getElementById('cover');
+    if (!cover) return;
+    let image = cover.querySelector('img[data-kandy-main-cover]');
+    if (!image) {
+      image = document.createElement('img');
+      image.dataset.kandyMainCover = 'true';
+      cover.replaceChildren(image);
+    }
+    image.src = imageUrl;
+    image.alt = 'Luxurious marble bathroom retreat';
+    image.loading = 'eager';
+    image.decoding = 'async';
+  };
+
+  setMainCover();
+  if (typeof window.view === 'function' && !window.view.__kandyMainCoverWrapped) {
+    const previousView = window.view;
+    const wrappedView = function() {
+      const result = previousView.apply(this, arguments);
+      setMainCover();
+      return result;
+    };
+    wrappedView.__kandyMainCoverWrapped = true;
+    window.view = wrappedView;
+  }
+})();
