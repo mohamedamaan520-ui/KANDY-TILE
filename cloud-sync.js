@@ -1280,4 +1280,10 @@
     wrappedView.__kandyMainCoverWrapped = true;
     window.view = wrappedView;
   }
+  // Load the separate admin Image Export feature without rewriting the large index.html.
+  const imageExportScript = document.createElement('script');
+  imageExportScript.src = 'image-export.js?v=1';
+  imageExportScript.defer = true;
+  document.head.appendChild(imageExportScript);
+
 })();
