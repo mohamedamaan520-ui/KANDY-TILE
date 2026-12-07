@@ -36,7 +36,6 @@
     }
     syncFolders();
     if (filter) new MutationObserver(syncFolders).observe(filter, { childList: true, subtree: true });
-    new MutationObserver(syncFolders).observe(dashboard, { childList: true, subtree: true });
 
     panel.querySelector('#image-export-start').addEventListener('click', async () => {
       const button = panel.querySelector('#image-export-start');
