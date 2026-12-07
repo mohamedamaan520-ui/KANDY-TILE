@@ -192,8 +192,20 @@
     const grid = $('grid');
     if (!grid) return;
     const folderTiles = visibleTiles();
-    Array.from(grid.querySelectorAll('.tile')).forEach((card, index) => {
-      const tile = folderTiles[index];
+    Array.from(grid.querySelectorAll('.tile')).forEach(card => {
+      // Match the rendered card to its actual catalogue record. The grid can be
+      // filtered or sorted, so array-index matching can select the wrong design.
+      const renderedImage = card.querySelector('img')?.getAttribute('src') || '';
+      const renderedNumber = card.querySelector('.tile-number')?.textContent?.trim() || '';
+      const renderedCode = card.querySelector('.tile-code')?.textContent?.trim() || '';
+      const tile = folderTiles.find(item =>
+        String(item.image || '') === renderedImage &&
+        String(item.number || '').trim() === renderedNumber &&
+        String(item.code || '').trim() === renderedCode
+      ) || folderTiles.find(item =>
+        String(item.number || '').trim() === renderedNumber &&
+        String(item.code || '').trim() === renderedCode
+      );
       if (!tile) return;
       card.style.position = 'relative';
       let label = card.querySelector('.cpdf-select-wrap');
