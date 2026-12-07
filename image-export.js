@@ -320,4 +320,7 @@
   window.addEventListener('popstate', install);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
   else install();
+  // Cloud catalogue data and folder navigation can finish after the initial page load.
+  // Re-check safely so the customer PDF controls appear after delayed cloud rendering too.
+  window.setInterval(install, 1500);
 })();
