@@ -561,6 +561,40 @@
     });
     ripple.addEventListener('animationend', () => ripple.remove(), { once:true });
   }, { passive:true });
+
+  // KANDY TILE New Year 2027 greeting banner
+  (() => {
+    if (document.getElementById('kandy-newyear-2027')) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      .kandy-newyear{position:relative;overflow:hidden;text-align:center;padding:15px 42px;color:#fff1c2;background:linear-gradient(110deg,#17120a,#604515 50%,#17120a);border-bottom:1px solid #d9b75d}
+      .kandy-newyear strong{display:block;color:#ffe08a;font-size:clamp(18px,3vw,25px);letter-spacing:1px;text-shadow:0 0 14px #e4b94c88}
+      .kandy-newyear span{display:block;margin-top:4px;font-size:12px}
+      .kandy-newyear button{margin-top:9px;border:1px solid #e7c56a;border-radius:999px;padding:7px 14px;background:#f4d47a;color:#251b06;font-weight:800;cursor:pointer}
+      .kandy-newyear .spark{position:absolute;top:10px;color:#ffe08a;opacity:.8;animation:kandySpark 1.8s ease-in-out infinite alternate;pointer-events:none}
+      .kandy-newyear .left{left:14px}.kandy-newyear .right{right:14px}
+      @keyframes kandySpark{from{opacity:.3;transform:scale(.7) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(25deg)}}
+      @media(max-width:480px){.kandy-newyear{padding:13px 34px}.kandy-newyear .left{left:5px}.kandy-newyear .right{right:5px}}
+    `;
+    document.head.appendChild(style);
+    const banner = document.createElement('section');
+    banner.id = 'kandy-newyear-2027';
+    banner.className = 'kandy-newyear';
+    banner.innerHTML = '<span class="spark left">✦ ✧</span><strong>✨ HAPPY NEW YEAR 2027 ✨</strong><span>Wishing you a year filled with happiness, success and beautiful new beginnings.</span><button type="button">Explore Collections</button><span class="spark right">✧ ✦</span>';
+    const publicArea = document.getElementById('public');
+    const hero = publicArea?.querySelector('.hero');
+    if (hero) hero.insertAdjacentElement('beforebegin', banner);
+    else publicArea?.prepend(banner);
+    banner.querySelector('button').addEventListener('click', () => {
+      banner.remove();
+      document.getElementById('collection-title')?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    const eyebrow = document.querySelector('.hero .eyebrow');
+    if (eyebrow) eyebrow.textContent = '2027 • NEW YEAR SPECIAL';
+    const footer = document.querySelector('footer');
+    if (footer) footer.innerHTML = footer.innerHTML.replace('© 2026','© 2027');
+  })();
+
 })();
 
 
