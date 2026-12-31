@@ -1321,3 +1321,63 @@
   document.head.appendChild(imageExportScript);
 
 })();
+
+
+/* KANDY TILE premium animated visual refresh */
+(()=>{if(document.getElementById('kandy-premium-motion-refresh'))return;
+const s=document.createElement('style');s.id='kandy-premium-motion-refresh';s.textContent=`
+:root{--kt-gold:#d9b45d;--kt-red:#a90e1d}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 15% 5%,#f4eee2 0,transparent 34%),#f7f7f7}
+#public header{background:rgba(255,255,255,.92);backdrop-filter:blur(16px);box-shadow:0 5px 24px #0000000a}
+#public .top{min-height:70px}
+#public .brand{transition:transform .25s;letter-spacing:-1.7px}
+#public .brand:hover{transform:translateY(-2px)}
+#public .brand strong{background:linear-gradient(120deg,#a70f1d,#e2b95e 55%,#9d111d);background-clip:text;-webkit-background-clip:text;color:transparent}
+#public .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 78% 20%,#9b2531 0,transparent 34%),linear-gradient(115deg,#08090b,#1a1715 55%,#3b1016)}
+#public .hero:before{content:"";position:absolute;inset:-40%;z-index:0;pointer-events:none;background:conic-gradient(from 30deg at 70% 40%,transparent 0 25%,#d9b45d18 29%,transparent 34% 100%);animation:kt-turn 28s linear infinite}
+#public .hero-inner{position:relative;z-index:1;animation:kt-rise .85s ease both}
+#public .hero h1{background:linear-gradient(100deg,#fff 10%,#ffe4a0 52%,#fff 90%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:kt-shine 7s linear infinite}
+#public .hero-graphic{animation:kt-float 6s ease-in-out infinite}
+#public .hero-graphic img{transition:transform .8s ease}
+#public .hero-graphic:hover img{transform:scale(1.045)}
+#public .hero .contact-action{box-shadow:0 5px 18px #0003;transition:transform .22s,box-shadow .22s}
+#public .hero .contact-action:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0005}
+#public main{padding-top:34px}
+#public .folder{position:relative;overflow:hidden;border:1px solid #e6dfd1;border-radius:999px;padding:11px 18px;background:linear-gradient(145deg,#fff,#f8f5ef);box-shadow:0 3px 10px #00000007;transition:all .22s}
+#public .folder:hover{transform:translateY(-2px);border-color:#c9a34d;box-shadow:0 8px 20px #9b77251c}
+#public .folder.active{background:linear-gradient(120deg,#8f0e1a,#c61a2b);border-color:#a80f20;box-shadow:0 7px 18px #a80f2033}
+#public .toolbar{margin-top:22px;margin-bottom:18px}
+#public .toolbar h2{font-size:clamp(23px,3vw,30px);font-weight:900;letter-spacing:-.8px}
+#public .toolbar h2:after{content:"";display:block;width:42px;height:3px;margin-top:8px;border-radius:5px;background:linear-gradient(90deg,#a90e1d,#d9b45d)}
+#public .search{border-color:#e4ded2;box-shadow:0 4px 14px #00000006;transition:box-shadow .2s}
+#public .search:focus-within{border-color:#c9a34d;box-shadow:0 0 0 4px #d9b45d20}
+#public .grid{gap:19px}
+#public .tile{position:relative;border:1px solid #e9e4dc;border-radius:16px;box-shadow:0 5px 18px #18120b0a;animation:kt-card .55s both;transition:transform .28s,box-shadow .28s,border-color .28s}
+#public .tile:hover{transform:translateY(-7px) scale(1.012);border-color:#d8bd7b;box-shadow:0 17px 34px #271b101c}
+#public .tile-image{transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+#public .tile:hover .tile-image{transform:scale(1.055)}
+#public .tile-code{color:#a70f1d}
+#public .slide-card{border-radius:14px;border-color:#e8e1d5;box-shadow:0 4px 14px #00000008;transition:transform .25s,box-shadow .25s}
+#public .slide-card:hover{transform:translateY(-5px);box-shadow:0 12px 24px #00000016}
+#public .slide-card img{transition:transform .5s}
+#public .slide-card:hover img{transform:scale(1.06)}
+#public footer{background:#111;color:#d9d1c1;border-top:1px solid #9a7838;padding:30px 20px}
+#public footer:before{content:"KANDY TILE  ✦  REFLECT YOUR DREAM";display:block;color:#e3c477;font-weight:850;letter-spacing:2px;margin-bottom:8px}
+#overlay .modal{border:1px solid #d7c18d;box-shadow:0 28px 90px #0008;animation:kt-modal .28s ease both}
+#overlay .modal-side{background:linear-gradient(145deg,#fff,#f8f4eb)}
+#overlay .close{transition:transform .2s}
+#overlay .close:hover{transform:rotate(90deg)}
+@keyframes kt-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kt-card{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kt-modal{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes kt-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes kt-turn{to{transform:rotate(360deg)}}
+@keyframes kt-shine{to{background-position:220% center}}
+@media(max-width:650px){#public .top{min-height:60px}#public main{padding-top:23px}#public .grid{gap:11px}#public .tile{border-radius:13px}#public .tile:hover{transform:translateY(-3px)}#public .folder{padding:9px 13px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#public *,#overlay *,#kandy-newyear-2027 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+`;document.head.appendChild(s);
+const cards=()=>document.querySelectorAll('#public .grid .tile').forEach((x,i)=>x.style.animationDelay=Math.min(i,12)*28+'ms');
+cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){const old=window.view;const wrapped=function(){const r=old.apply(this,arguments);cards();return r};wrapped.__kandyMotionRefresh=true;window.view=wrapped}
+})();
+
