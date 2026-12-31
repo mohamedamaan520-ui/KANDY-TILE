@@ -1408,3 +1408,138 @@ cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){c
   `;
   document.head.appendChild(style);
 })();
+
+
+/* KANDY TILE — unified luxury theme, fixed featured image and home navigation */
+(()=> {
+  if(document.getElementById('kt-unified-luxury-theme')) return;
+  const style=document.createElement('style');
+  style.id='kt-unified-luxury-theme';
+  style.textContent=`
+    :root{--kt-ink:#111014;--kt-gold:#d9b45d;--kt-red:#a80f20;--kt-cream:#f5f1e9}
+    html{scroll-behavior:smooth}
+    body{background:linear-gradient(145deg,#f7f4ed 0%,#fff 45%,#f0e9dc 100%);color:#17151a}
+    #public header{background:rgba(13,13,16,.96);border-bottom:1px solid #b68b3c;box-shadow:0 8px 28px #0002;backdrop-filter:blur(16px)}
+    #public .top{min-height:76px}
+    #public .brand{color:#fff!important;cursor:pointer;user-select:none;letter-spacing:-1.5px;text-shadow:0 2px 12px #0008;transition:transform .2s}
+    #public .brand:hover{transform:translateY(-2px)}
+    #public .brand strong{color:#e3bd69!important;background:none!important;-webkit-text-fill-color:#e3bd69}
+    #public .top .tag{color:#d8c59c;letter-spacing:2px}
+    #public .top button,#public .admin-btn{background:linear-gradient(135deg,#d9b45d,#f3dfaa)!important;color:#17120a!important;border:1px solid #f2d78e!important;border-radius:999px!important;font-weight:850;box-shadow:0 4px 14px #d9b45d25}
+    #public .hero{background:radial-gradient(ellipse at 82% 15%,#6d1c24 0,transparent 38%),linear-gradient(115deg,#08090b,#1c1714 60%,#3a0c13)!important}
+    #public .hero-inner{padding-top:48px;padding-bottom:48px}
+    #public .hero .eyebrow{color:#e5bd67}
+    #public .hero h1{letter-spacing:-1.7px}
+    #public .hero p{color:#e3ded5}
+    #kandy-newyear-2027{background:linear-gradient(110deg,#090909,#3b2a0d 48%,#090909)!important;border-bottom:1px solid #d9b45d!important;color:#fff0c4!important}
+    #kandy-newyear-2027 strong{color:#ffe29a!important}
+    #kandy-newyear-2027 button{background:linear-gradient(135deg,#f5dfaa,#c69a42)!important;color:#17120a!important;border:0!important}
+    #public main{max-width:1320px;padding-top:34px}
+    #public .category-bar .folder,#public .folder{background:linear-gradient(145deg,#fff,#f3eee4);border:1px solid #d9c9a7;color:#272018;border-radius:12px;box-shadow:0 5px 16px #2c21100a;transition:transform .2s,box-shadow .2s}
+    #public .folder:hover{transform:translateY(-3px);box-shadow:0 10px 22px #8a68251c;border-color:#c8a24f}
+    #public .folder.active{background:linear-gradient(120deg,#8e0d1b,#c51a2b);color:#fff;border-color:#b51324}
+    #public .toolbar h2,#kandy-home-extras h2,#kandy-live-random-gallery h2{color:#211a14}
+    #public .search{border:1px solid #d8c9ab;background:#fffdf9;border-radius:14px}
+    #public .search:focus-within{border-color:#bd9444;box-shadow:0 0 0 4px #d9b45d22}
+    #public .search input{color:#201b16}
+    #public .grid{gap:18px}
+    #public .tile{background:#fff;border:1px solid #e5dccb;border-radius:17px;box-shadow:0 7px 22px #21190c0c;overflow:hidden}
+    #public .tile:hover{border-color:#c8a24f;box-shadow:0 16px 32px #21190c1c;transform:translateY(-5px)}
+    #public .tile-details{background:linear-gradient(180deg,#fff,#faf7f0)}
+    #public .tile-code{color:#a80f20}
+    #public footer{background:#0d0d10!important;color:#d6c8a8!important;border-top:1px solid #b68b3c!important}
+    #public footer:before{color:#e3bd69!important}
+    #public .khe-tool{background:linear-gradient(145deg,#fff,#f5f0e6);border:1px solid #e0d2b6;border-radius:15px;box-shadow:0 6px 20px #21190c0a}
+    #public .khe-tool strong{color:#211a14}
+    #public .khe-tool p{color:#746b5d}
+    #public .khe-search-row input{background:#fff;border-color:#d9c9a7;color:#211a14}
+    #public .khe-search-row button,#public .khe-link{background:#17151a;color:#f2d58f;border:1px solid #b58a3c}
+    #public .khe-link.gold{background:#d9b45d;color:#17120a}
+    #kt-fixed-featured{max-width:1320px;margin:0 auto;padding:14px 22px 30px}
+    #kt-fixed-featured .kt-feature-card{display:flex;align-items:center;gap:18px;max-width:540px;background:#fff;border:1px solid #dfd1b3;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px #21190c12;color:#211a14;text-align:left;padding:0;cursor:pointer}
+    #kt-fixed-featured img{display:block;width:132px;height:132px;object-fit:cover;background:#eee}
+    #kt-fixed-featured .kt-feature-copy{padding:12px 15px 12px 0}
+    #kt-fixed-featured strong{display:block;font-size:15px;font-weight:900}
+    #kt-fixed-featured span{display:block;color:#81745f;font-size:12px;margin-top:6px}
+    #kt-fixed-featured .kt-feature-label{color:#a80f20;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-bottom:5px}
+    #overlay .modal{border:1px solid #d3b66e;box-shadow:0 28px 90px #0008}
+    #overlay .modal-side{background:linear-gradient(145deg,#fff,#f7f0e2)}
+    #overlay .modal-actions button{background:#17151a;color:#f5d98f;border:1px solid #b58a3c}
+    #overlay .modal-actions a{background:#168446;border:0}
+    @media(max-width:650px){
+      #public .top{min-height:64px;padding:11px 13px}
+      #public .top .tag{display:none}
+      #public .hero-inner{padding:30px 17px}
+      #public main{padding:23px 14px 45px}
+      #kt-fixed-featured{padding:8px 14px 22px}
+      #kt-fixed-featured .kt-feature-card{width:100%;gap:12px}
+      #kt-fixed-featured img{width:108px;height:108px}
+      #public .tile{border-radius:13px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#public *{animation:none!important;transition:none!important}}
+  `;
+  document.head.appendChild(style);
+
+  // Make the KANDY TILE logo a reliable Home button from every catalogue route.
+  const brand=document.querySelector('#public .brand');
+  if(brand){
+    brand.setAttribute('role','button');
+    brand.setAttribute('tabindex','0');
+    brand.setAttribute('aria-label','Kandy Tile home');
+    brand.addEventListener('click',()=>{
+      if(location.hash) history.pushState(null,'',location.pathname+location.search);
+      window.dispatchEvent(new Event('hashchange'));
+      if(typeof window.view==='function') window.view();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    brand.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click();}
+    });
+  }
+
+  // Show one stable featured product photo only; do not rotate/randomize it on refresh.
+  function installFixedFeatured(){
+    const list=(()=>{try{return Array.isArray(tiles)?tiles:[]}catch(e){return []}})();
+    const featured=list.find(t=>String(t.id)==='GLOSS-0'&&t.image)||list.filter(t=>t&&t.image).slice().sort((a,b)=>String(a.id||'').localeCompare(String(b.id||'')))[0];
+    if(!featured)return false;
+    const slideshow=document.getElementById('slideshow');
+    if(slideshow){
+      let section=document.getElementById('kt-fixed-featured');
+      if(!section){
+        section=document.createElement('section');
+        section.id='kt-fixed-featured';
+        slideshow.insertAdjacentElement('afterend',section);
+      }
+      if(section.dataset.tileId!==String(featured.id)){
+        section.dataset.tileId=String(featured.id||'');
+        const card=document.createElement('button');
+        card.type='button';card.className='kt-feature-card';
+        const img=document.createElement('img');
+        img.src=featured.image;img.alt='Featured Kandy Tile design';img.loading='eager';
+        const copy=document.createElement('div');copy.className='kt-feature-copy';
+        const label=document.createElement('div');label.className='kt-feature-label';label.textContent='FEATURED DESIGN';
+        const name=document.createElement('strong');name.textContent=featured.code||('Tile '+(featured.number||'Design'));
+        const detail=document.createElement('span');detail.textContent=(featured.folder||'Kandy Tile Collection')+' · View design';
+        copy.append(label,name,detail);card.append(img,copy);
+        card.addEventListener('click',()=>{if(typeof openTile==='function')openTile(featured.id)});
+        section.replaceChildren(card);
+      }
+      slideshow.style.display='none';
+    }
+    const randomGallery=document.getElementById('kandy-live-random-gallery');
+    if(randomGallery)randomGallery.style.display='none';
+    return true;
+  }
+  if(!installFixedFeatured()){
+    let tries=0;
+    const wait=setInterval(()=>{tries++;if(installFixedFeatured()||tries>40)clearInterval(wait)},500);
+  }
+  // Stop the old auto-changing slideshow timer.
+  try{if(typeof slideTimer!=='undefined'&&slideTimer)clearInterval(slideTimer)}catch(e){}
+  // If other catalogue renderers recreate the slideshow, keep the same single image.
+  const slide=document.getElementById('slideshow');
+  if(slide&&typeof MutationObserver!=='undefined'){
+    const observer=new MutationObserver(()=>{if(installFixedFeatured())slide.replaceChildren()});
+    observer.observe(slide,{childList:true,subtree:true});
+  }
+})();
