@@ -1381,3 +1381,30 @@ const cards=()=>document.querySelectorAll('#public .grid .tile').forEach((x,i)=>
 cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){const old=window.view;const wrapped=function(){const r=old.apply(this,arguments);cards();return r};wrapped.__kandyMotionRefresh=true;window.view=wrapped}
 })();
 
+
+/* KANDY TILE ADMIN DARK MODE */
+(function(){
+  if(document.getElementById('kt-admin-dark-theme')) return;
+  const style=document.createElement('style');
+  style.id='kt-admin-dark-theme';
+  style.textContent=`
+  #admin{color:#f3f4f6;background:linear-gradient(135deg,#080b12,#111827 55%,#17111b);min-height:100vh;padding-top:1px}
+  #admin .admin-panel{background:linear-gradient(145deg,#171d2a,#101521);border:1px solid #30394a;color:#f3f4f6;border-radius:18px;box-shadow:0 14px 38px #0005}
+  #admin .admin-panel h2,#admin .admin-panel h3{color:#fff}
+  #admin .notice{color:#aab4c5}
+  #admin input,#admin select{background:#0b1220;color:#f4f6fb;border:1px solid #3a465a;border-radius:10px;color-scheme:dark}
+  #admin input::placeholder{color:#8491a5}
+  #admin button:not(.primary){background:#202a3a;color:#e9eef8;border:1px solid #3b4960;border-radius:10px;padding:10px 14px;font-weight:700}
+  #admin button:not(.primary):hover{background:#2c3a50;border-color:#d4a94d}
+  #admin .primary{background:linear-gradient(135deg,#c11224,#8e1020)!important;color:#fff!important;border:1px solid #e04a58!important;box-shadow:0 5px 16px #c1122438}
+  #admin .admin-item{background:#111a29;border:1px solid #344156;color:#f3f4f6;border-radius:14px}
+  #admin .admin-item img{border:1px solid #3b4659}
+  #admin .admin-item button{background:#202a3a;color:#f1f5f9;border-color:#45536a}
+  #admin #login-message{color:#fbbf24}
+  #admin label{color:#d8dfeb}
+  #admin .admin-panel{transition:border-color .25s,transform .25s}
+  #admin .admin-panel:hover{border-color:#58677f}
+  @media(max-width:650px){#admin{padding-top:0}#admin .admin-panel{border-radius:14px}}
+  `;
+  document.head.appendChild(style);
+})();
