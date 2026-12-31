@@ -1543,3 +1543,19 @@ cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){c
     observer.observe(slide,{childList:true,subtree:true});
   }
 })();
+
+
+/* Logo must always navigate to the true homepage from every route. */
+(()=> {
+  const brand=document.querySelector('#public .brand');
+  if(!brand||brand.dataset.ktHardHome==='1')return;
+  brand.dataset.ktHardHome='1';
+  brand.setAttribute('role','link');
+  brand.setAttribute('tabindex','0');
+  brand.setAttribute('aria-label','Kandy Tile - Go to homepage');
+  const home=()=>window.location.assign(window.location.pathname+window.location.search);
+  brand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();home()},true);
+  brand.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}
+  },true);
+})();
