@@ -1559,3 +1559,49 @@ cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){c
     if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}
   },true);
 })();
+
+
+/* Keep the selected bathroom hero cover permanently; prevent old cover reappearing on route return. */
+(()=> {
+  const imageUrl='https://i.ibb.co/d32rbzM/Luxurious-Marble-Bathroom-Retreat.png';
+  const ensureCover=()=>{
+    const cover=document.getElementById('cover');
+    if(!cover)return;
+    let image=cover.querySelector('img[data-kandy-main-cover]');
+    if(!image){
+      image=document.createElement('img');
+      image.dataset.kandyMainCover='true';
+      image.alt='Luxurious marble bathroom retreat';
+      image.loading='eager';
+      image.decoding='async';
+      cover.replaceChildren(image);
+    }
+    if(image.getAttribute('src')!==imageUrl)image.src=imageUrl;
+    image.alt='Luxurious marble bathroom retreat';
+    image.style.cssText='display:block!important;width:100%;height:100%;object-fit:cover;object-position:center';
+  };
+  const start=()=>{
+    const cover=document.getElementById('cover');
+    if(!cover)return false;
+    ensureCover();
+    if(!cover.dataset.ktCoverLocked){
+      cover.dataset.ktCoverLocked='1';
+      const observer=new MutationObserver(()=>ensureCover());
+      observer.observe(cover,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+    }
+    return true;
+  };
+  if(!start()){
+    let attempts=0;
+    const timer=setInterval(()=>{attempts++;if(start()||attempts>40)clearInterval(timer)},250);
+  }
+  // Re-apply after every route transition and browser back/forward navigation.
+  window.addEventListener('hashchange',()=>requestAnimationFrame(ensureCover));
+  window.addEventListener('popstate',()=>requestAnimationFrame(ensureCover));
+  const priorView=window.view;
+  if(typeof priorView==='function'&&!priorView.__ktCoverPersistent){
+    const wrapped=function(){const result=priorView.apply(this,arguments);ensureCover();return result};
+    wrapped.__ktCoverPersistent=true;
+    window.view=wrapped;
+  }
+})();
