@@ -1605,3 +1605,79 @@ cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){c
     window.view=wrapped;
   }
 })();
+
+
+/* KANDY TILE — New Year greeting removed + fresh emerald/navy luxury palette */
+(()=> {
+  if(document.getElementById('kt-emerald-theme-2027'))return;
+  const style=document.createElement('style');
+  style.id='kt-emerald-theme-2027';
+  style.textContent=`
+    :root{--kt-emerald:#087e75;--kt-deep:#071f2b;--kt-mint:#d9f1e9;--kt-sand:#f5f7f3}
+    body{background:linear-gradient(145deg,#f3f8f5 0%,#fff 48%,#eaf3ef 100%);color:#142c31}
+    #public header{background:rgba(5,29,39,.97)!important;border-bottom:1px solid #2b9a89!important;box-shadow:0 8px 28px #052b2b24!important}
+    #public .top{min-height:74px}
+    #public .brand{color:#f7fffc!important;text-shadow:0 2px 12px #0005}
+    #public .brand strong{color:#63d5bd!important;-webkit-text-fill-color:#63d5bd!important}
+    #public .top .tag{color:#b8e7d9!important;letter-spacing:2px}
+    #public .top button,#public .admin-btn{background:linear-gradient(135deg,#bcebdc,#54c4a8)!important;color:#062a2b!important;border:1px solid #8ee1c9!important;border-radius:999px!important;box-shadow:0 5px 16px #42b99b35!important}
+    #public .hero{background:radial-gradient(ellipse at 82% 18%,#167e70 0,transparent 39%),linear-gradient(118deg,#061a24 0%,#0b3440 58%,#075b52 100%)!important}
+    #public .hero:after{opacity:.2!important;background:linear-gradient(132deg,transparent 0 57%,#a9efdc 57.15%,transparent 57.7%),linear-gradient(160deg,transparent 0 82%,#bcebdc 82.15%,transparent 82.6%)!important}
+    #public .hero .eyebrow{color:#7de0c7!important}
+    #public .hero h1{background:linear-gradient(100deg,#fff 8%,#a6f1dc 52%,#fff 92%)!important;background-size:220% auto!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+    #public .hero h1:after{background:linear-gradient(90deg,#56d2b2,#d8f5e9)!important}
+    #public .hero p{color:#d8ebe6!important}
+    #public .hero .pill{border-color:#72a99d;color:#e6fff6;background:#ffffff0b}
+    #public main{background:transparent}
+    #public .category-bar .folder,#public .folder{background:linear-gradient(145deg,#fff,#eff8f4)!important;border:1px solid #c9e2d8!important;color:#123b3b!important;box-shadow:0 5px 16px #0a4c3b0c!important;border-radius:13px!important}
+    #public .folder:hover{border-color:#45b79c!important;box-shadow:0 10px 22px #087e7525!important}
+    #public .folder.active{background:linear-gradient(120deg,#075b52,#0c9984)!important;border-color:#0b8e7c!important;color:#fff!important}
+    #public .toolbar h2,#kandy-home-extras h2,#kandy-live-random-gallery h2{color:#0b3036!important}
+    #public .toolbar h2:after{background:linear-gradient(90deg,#078779,#7dd9bd)!important}
+    #public .search{background:#fff!important;border:1px solid #c8e1d8!important;box-shadow:0 5px 16px #0a4c3b0a!important}
+    #public .search:focus-within{border-color:#0b9b86!important;box-shadow:0 0 0 4px #0b9b861c!important}
+    #public .search input{color:#12383a!important}
+    #public .tile{background:#fff!important;border:1px solid #d8e8e0!important;box-shadow:0 7px 22px #123b3210!important}
+    #public .tile:hover{border-color:#55bda2!important;box-shadow:0 16px 32px #087e7525!important}
+    #public .tile-details{background:linear-gradient(180deg,#fff,#f2faf6)!important}
+    #public .tile-code{color:#087e75!important}
+    #public .tile-note{color:#607a73!important}
+    #public footer{background:linear-gradient(115deg,#061a24,#0b3d3b)!important;color:#d6f1e8!important;border-top:1px solid #36a990!important}
+    #public footer:before{color:#7de0c7!important}
+    #public .khe-tool{background:linear-gradient(145deg,#fff,#eff8f4)!important;border:1px solid #cfe5da!important;box-shadow:0 6px 20px #123b3210!important}
+    #public .khe-tool strong{color:#123b3b!important}
+    #public .khe-tool p{color:#607a73!important}
+    #public .khe-search-row input{background:#fff!important;border-color:#c9e2d8!important;color:#123b3b!important}
+    #public .khe-search-row button,#public .khe-link{background:#073c3c!important;color:#d9f7eb!important;border:1px solid #2e9f89!important}
+    #public .khe-link.gold{background:#5bc9aa!important;color:#062a2b!important}
+    #kt-fixed-featured .kt-feature-card{border-color:#c5e4d7!important;box-shadow:0 10px 28px #123b3215!important}
+    #kt-fixed-featured .kt-feature-label{color:#087e75!important}
+    #kt-fixed-featured .kt-feature-card strong{color:#123b3b!important}
+    #kt-fixed-featured .kt-feature-card span{color:#617b72!important}
+    #overlay .modal{border:1px solid #8dd5c0!important}
+    #overlay .modal-side{background:linear-gradient(145deg,#fff,#eff8f4)!important}
+    #overlay .modal-actions button{background:#073c3c!important;color:#d9f7eb!important;border:1px solid #2e9f89!important}
+    #overlay .modal-actions a{background:#07836d!important}
+    @media(max-width:650px){
+      #public .top{min-height:64px}
+      #public .hero-inner{padding:30px 17px}
+      #public main{padding:23px 14px 45px}
+      #public .tile{border-radius:13px}
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Remove the dated New Year strip and restore a timeless catalogue eyebrow.
+  const removeGreeting=()=>{
+    document.getElementById('kandy-newyear-2027')?.remove();
+    document.querySelectorAll('.kandy-newyear').forEach(el=>el.remove());
+    const eyebrow=document.querySelector('#public .hero .eyebrow');
+    if(eyebrow)eyebrow.textContent='PREMIUM TILE COLLECTIONS';
+  };
+  removeGreeting();
+  const publicArea=document.getElementById('public');
+  if(publicArea&&typeof MutationObserver!=='undefined'){
+    const observer=new MutationObserver(removeGreeting);
+    observer.observe(publicArea,{childList:true,subtree:true});
+  }
+})();
