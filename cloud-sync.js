@@ -687,10 +687,8 @@
  };
  function start(){
   if(typeof window.view==='function')window.view();
-  const observer=new MutationObserver(()=>{
-   const slide=$id('slideshow');if(slide)slide.style.setProperty('display','none','important');
-  });
-  observer.observe(document.body,{childList:true,subtree:true});
+  // Performance fix: avoid observing the entire document subtree on every DOM update.
+  const slide=$id('slideshow');if(slide)slide.style.setProperty('display','none','important');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
@@ -1163,7 +1161,8 @@
   renderGallery();
   window.addEventListener('hashchange',renderGallery);
   window.addEventListener('popstate',renderGallery);
-  window.setInterval(renderGallery,5000);
+  // Performance fix: do not rebuild and reload 10 random product images every 5 seconds.
+  // The gallery still renders on initial load and normal route changes.
 })();
 
 /* KANDY TILE premium cover — replaces the old room-photo cover only. */
