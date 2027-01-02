@@ -1672,12 +1672,12 @@ cards();if(typeof window.view==='function'&&!window.view.__kandyMotionRefresh){c
     document.getElementById('kandy-newyear-2027')?.remove();
     document.querySelectorAll('.kandy-newyear').forEach(el=>el.remove());
     const eyebrow=document.querySelector('#public .hero .eyebrow');
-    if(eyebrow)eyebrow.textContent='PREMIUM TILE COLLECTIONS';
+    if(eyebrow&&eyebrow.textContent!=='PREMIUM TILE COLLECTIONS')eyebrow.textContent='PREMIUM TILE COLLECTIONS';
   };
-  removeGreeting();
-  const publicArea=document.getElementById('public');
-  if(publicArea&&typeof MutationObserver!=='undefined'){
-    const observer=new MutationObserver(removeGreeting);
-    observer.observe(publicArea,{childList:true,subtree:true});
+  // Run once: observing the whole page here caused repeated DOM mutations on every device.
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',removeGreeting,{once:true});
+  }else{
+    removeGreeting();
   }
 })();
